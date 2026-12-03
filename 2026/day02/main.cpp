@@ -1,12 +1,25 @@
 #include "aoc.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <print>
 
 int main(int argc, char **argv) {
-  const auto input = aoc::read_input(argc, argv);
+  auto input = aoc::read_input(argc, argv);
 
   const std::string path{"roygbv"};
+
+  std::sort(input.begin(), input.end(), [&path](const auto &a, const auto &b) {
+    const auto indexA = path.find_first_of(a);
+    const auto indexB = path.find_first_of(b);
+    if (indexA == 0)
+      return indexB != 0;
+    if (indexB == 0)
+      return false;
+    return indexA > indexB;
+  });
+
+  std::println("{}", input);
 
   unsigned int total{0};
   size_t origin{0};
