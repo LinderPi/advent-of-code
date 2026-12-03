@@ -1,5 +1,6 @@
 #include "aoc.h"
 
+#include <set>
 #include <vector>
 
 constexpr auto TREE = '#';
@@ -20,41 +21,44 @@ int main(int argc, char **argv) {
   }
   map.pop_back();
 
+  // search trees
+  std::vector<std::pair<int, int>> trees;
+  for (auto y = 0U; y < map.size(); ++y)
+    for (auto x = 0U; x < map.at(y).size(); ++x)
+      if (map.at(y).at(x) == TREE)
+        trees.push_back({x, y});
+
   // search squares
-  auto nSquares = 0U;
-  for (auto y = 0U; y < map.size(); ++y) {
-    for (auto x = 0U; x < map.at(y).size(); ++x) {
-      if (map.at(y).at(x) == TREE) {
-        auto distanceX = 0U, distanceY = 0U;
-        auto searchX = 0U, searchY = 0U;
+  std::set<std::set<std::pair<int, int>>> squares;
+  for (auto origin : trees) {
+    for (auto destination : trees) {
+      if (origin.first >= destination.first &&
+          origin.second >= destination.second)
+        continue;
 
-        // next tree in horizontal direction
-        for (searchX = x + 1; searchX < map.at(y).size(); ++searchX) {
-          if (map.at(y).at(searchX) == TREE) {
-            distanceX = searchX - x;
+      const auto distanceX = destination.first - origin.first;
+      const auto distanceY = destination.second - origin.second;
 
-            if (distanceX == 0)
-              continue;
+      const auto x1 = origin.first - distanceY;
+      const auto y1 = origin.second + distanceX;
+      const auto x2 = origin.first + distanceX - distanceY;
+      const auto y2 = origin.second + distanceX + distanceY;
 
-            // next tree in vertical direction
-            for (searchY = y + 1; searchY < map.size(); ++searchY) {
-              if (map.at(searchY).at(x) == TREE) {
-                distanceY = searchY - y;
+      if (y1 < 0 || y1 >= (int)map.size() || x1 < 0 ||
+          x1 >= (int)map.at(y1).size() || y2 < 0 || y2 >= (int)map.size() ||
+          x2 < 0 || x2 >= (int)map.at(y2).size())
+        continue;
 
-                if (distanceX != distanceY)
-                  continue;
-
-                // check last tree in square
-                if (searchX < map.at(y).size() && searchY < map.size() &&
-                    map.at(searchY).at(searchX) == TREE)
-                  ++nSquares;
-              }
-            }
-          }
-        }
+      if (map.at(y1).at(x1) == TREE && map.at(y2).at(x2) == TREE) {
+        std::set<std::pair<int, int>> square{
+            {{origin.first, origin.second},
+             {destination.first, destination.second},
+             {x1, y1},
+             {x2, y2}}};
+        squares.insert(square);
       }
     }
   }
 
-  std::println("Result = {} squares", nSquares);
+  std::println("Result = {} squares", squares.size());
 }
