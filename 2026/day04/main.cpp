@@ -57,12 +57,7 @@ unsigned int minimalCommands(const std::string &barcode) {
 
 int main(int argc, char **argv) {
   const auto input = aoc::read_input(argc, argv);
-  const auto lines = aoc::lines(input);
+  const auto line = aoc::line(input);
 
-  unsigned int nCommands = 0;
-  for (const auto &line : lines) {
-    nCommands += minimalCommands(line);
-  }
-
-  std::println("Result = {}", nCommands);
+  std::println("Result = {}", minimalCommands(line));
 }

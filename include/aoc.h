@@ -22,6 +22,14 @@ inline std::string read_input(int argc, char **argv) {
   return {std::istreambuf_iterator<char>(f), {}};
 }
 
+inline std::string line(const std::string &s) {
+  std::string out;
+  std::istringstream is{s};
+  for (std::string l; std::getline(is, l);)
+    out.append(std::move(l));
+  return out;
+}
+
 inline std::vector<std::string> lines(const std::string &s) {
   std::vector<std::string> out;
   std::istringstream is{s};
