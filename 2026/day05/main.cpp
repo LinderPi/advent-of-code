@@ -89,40 +89,24 @@ auto extractFunctions(const std::vector<std::string> &buttons)
   return functions;
 }
 
+void pushButtons(const std::vector<MicrowaveFunction> &functions,
+             std::set<unsigned int> &results, const unsigned int startValue) {
+  for (const auto &function : functions) {
+    const auto newStartValue = function(startValue);
+    if (results.contains(newStartValue) || newStartValue > 9999U)
+      continue;
+    results.insert(newStartValue);
+    pushButtons(functions, results, newStartValue);
+  }
+}
+
 int main(int argc, char **argv) {
   const auto input = aoc::read_input(argc, argv);
 
   const auto buttons = extractButtons(input);
   const auto functions = extractFunctions(buttons);
-
   std::set<unsigned int> results;
-
-  // 1 press
-  for (const auto &function : functions) {
-    results.insert(function(0U));
-  }
-
-  // 2 presses
-  for (const auto &function1 : functions) {
-    auto number1 = function1(0U);
-
-    for (const auto &function2 : functions) {
-      results.insert(function2(number1));
-    }
-  }
-
-  // 3 presses
-  for (const auto &function1 : functions) {
-    auto number1 = function1(0U);
-
-    for (const auto &function2 : functions) {
-      auto number2 = function2(number1);
-
-      for (const auto &function3 : functions) {
-        results.insert(function3(number2));
-      }
-    }
-  }
+  pushButtons(functions, results, 0U);
 
   std::println("Result = {}",
                std::accumulate(results.cbegin(), results.cend(), 0U));
