@@ -7,6 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include_directories(include)
+include_directories(lib/graaf/include)
 add_compile_options(-Wall -Wextra -Wpedantic)
 
 file(GLOB days RELATIVE ${CMAKE_SOURCE_DIR} CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/20*/day*/main.cpp")
